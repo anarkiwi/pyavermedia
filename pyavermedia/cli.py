@@ -1,4 +1,4 @@
-"""Inspect GC553G2 hardware and record V4L2 video."""
+"""Inspect AVerMedia hardware and record V4L2 video."""
 
 import argparse
 import json
@@ -33,9 +33,10 @@ def _formats(args):
 
 def _doctor(args):
     node = _node(args)
-    speed = diagnostics.usb_speed(Path("/sys"), node)
-    if not speed or speed < diagnostics.USB3_MBPS:
-        raise RuntimeError(f"{node} needs USB 3, negotiated {speed} Mbit/s")
+    speed = diagnostics.usb_speed(Path("/sys"), str(Path(node).resolve()))
+    minimum = 480 if device.portable(node) else diagnostics.USB3_MBPS
+    if not speed or speed < minimum:
+        raise RuntimeError(f"{node} needs {minimum} Mbit/s, negotiated {speed} Mbit/s")
     modes = _formats(args)
     size = f"{args.width}x{args.height}"
     if size not in modes.get("mjpeg", []):
@@ -95,7 +96,7 @@ def main(argv=None):
     for name, run in (("formats", _formats), ("doctor", _doctor), ("record", _record)):
         cmd = commands.add_parser(name)
         target = cmd.add_mutually_exclusive_group()
-        target.add_argument("--port", help="GC553G2 USB port")
+        target.add_argument("--port", help="AVerMedia USB port")
         target.add_argument("--device", help="explicit V4L2 capture node")
         if name != "formats":
             cmd.add_argument("--width", type=int, default=1920)

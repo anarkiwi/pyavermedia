@@ -29,6 +29,8 @@ def test_query_and_check(monkeypatch, capsys):
     assert cli.main(["doctor", "--width", "640"]) == 1
     monkeypatch.setattr(diagnostics, "usb_speed", lambda root, node: 480)
     assert cli.main(["doctor"]) == 1
+    monkeypatch.setattr(device, "portable", lambda node: node == card.node)
+    assert cli.main(["doctor", "--port", card.port]) == 0
 
 
 def test_verify_and_record(tmp_path, monkeypatch, capsys):

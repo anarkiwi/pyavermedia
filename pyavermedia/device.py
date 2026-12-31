@@ -1,4 +1,4 @@
-"""Linux GC553G2 discovery and USB control. Protocol adapted from Accola (LICENSE.accola88)."""
+"""Linux AVerMedia discovery and USB control. Protocol adapted from Accola (LICENSE.accola88)."""
 
 from __future__ import annotations
 
@@ -16,6 +16,8 @@ import usb.util
 
 VID = 0x07CA
 PID = 0x2553
+PORTABLE = 0x1510
+MODELS = {PID: "Live Gamer Ultra 2.1", PORTABLE: "Live Gamer Portable 2"}
 EDID_MODES = {"internal": 0, "copy": 1, "merge": 4}
 WRITE_FIRMWARE = "1.0.10.2"
 SYS_USB = Path("/sys/bus/usb/devices")
@@ -24,7 +26,7 @@ EDID_HEADER = bytes.fromhex("00 ff ff ff ff ff ff 00")
 
 @dataclass(frozen=True)
 class Device:
-    """Identity of one enumeration of a GC553G2."""
+    """Identity of one enumeration of a supported card."""
 
     port: str
     bus: int
@@ -32,6 +34,12 @@ class Device:
     speed_mbps: int
     serial: str | None
     node: str | None
+    product_id: int = PID
+
+    def require_ultra(self):
+        """Reject incompatible hardware before claiming any interface."""
+        if self.product_id != PID:
+            raise RuntimeError("Vendor controls and firmware writes require a GC553G2")
 
 
 def devices() -> list[Device]:
@@ -41,7 +49,7 @@ def devices() -> list[Device]:
         try:
             if (
                 int((path / "idVendor").read_text(), 16) != VID
-                or int((path / "idProduct").read_text(), 16) != PID
+                or (product := int((path / "idProduct").read_text(), 16)) not in MODELS
             ):
                 continue
             nodes = sorted(path.glob("*/video4linux/video*"))
@@ -55,6 +63,7 @@ def devices() -> list[Device]:
                     int((path / "speed").read_text()),
                     serial.read_text().strip() if serial.exists() else None,
                     video,
+                    product,
                 )
             )
         except FileNotFoundError:
@@ -63,11 +72,19 @@ def devices() -> list[Device]:
 
 
 def select(port: str | None = None) -> Device:
-    """Resolve a unique GC553G2 by USB port."""
+    """Resolve a unique capture card by USB port."""
     cards = [card for card in devices() if port is None or card.port == port]
     if len(cards) != 1:
-        raise RuntimeError(f"Expected one GC553G2, found {len(cards)}. Check devices and select --port.")
+        raise RuntimeError(
+            f"Expected one AVerMedia card, found {len(cards)}. Check devices and select --port."
+        )
     return cards[0]
+
+
+def portable(node: str | int) -> bool:
+    """Identify a Portable 2 by capture node, index or persistent symlink."""
+    path = f"/dev/video{node}" if isinstance(node, int) else str(Path(node).resolve())
+    return any(card.node == path and card.product_id == PORTABLE for card in devices())
 
 
 def _restore(handle, bound):
@@ -79,6 +96,7 @@ def _restore(handle, bound):
 @contextmanager
 def control(card: Device, *, detach: bool = False) -> Iterator[Controller]:
     """Claim USB video control exclusively. Opting into detach interrupts video."""
+    card.require_ultra()
     handle = usb.core.find(idVendor=VID, idProduct=PID, bus=card.bus, address=card.address)
     if handle is None:
         raise RuntimeError("GC553G2 disappeared. Rediscover the device.")
@@ -215,8 +233,8 @@ def _run(args):
 
 def add_commands(subparsers):
     """Register discovery and opt-in USB control commands."""
-    subparsers.add_parser("devices", help="list GC553G2 cards").set_defaults(
-        run=lambda _: [asdict(card) for card in devices()]
+    subparsers.add_parser("devices", help="list supported capture cards").set_defaults(
+        run=lambda _: [{"model": MODELS[card.product_id], **asdict(card)} for card in devices()]
     )
 
     def command(parser, query):

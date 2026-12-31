@@ -144,6 +144,7 @@ def reflash(path: Path, *, port=None, serial=None, detach=False, write=False):
     if not (port and serial and detach):
         raise ValueError("Writing requires --port, --serial, --detach and --write")
     card = device.select(port)
+    card.require_ultra()
     if serial != card.serial or card.speed_mbps < 5000:
         raise ValueError("Check GC553G2 serial number and USB 3 link")
     with usbfs.exclusive(card) as mailbox:

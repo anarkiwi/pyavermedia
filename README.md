@@ -1,6 +1,7 @@
 # pyavermedia
 
-Linux tools and Python APIs for the AVerMedia Live Gamer Ultra 2.1 (GC553G2),
+Linux tools and Python APIs for the AVerMedia Live Gamer Ultra 2.1 (GC553G2)
+and Live Gamer Portable 2 (07ca:1510),
 V4L2 recording and frame-by-frame playback. Requires Python 3.12+, FFmpeg
 (including ffprobe), libusb 1.0 and libudev.
 
@@ -15,6 +16,7 @@ pyavermedia verify capture.mkv
 
 Use `--port 2-1` to select a card or `--device /dev/video0` for a V4L2
 capture node. Keep the adjacent `.v4l2` file with each recording.
+The Portable 2 supports MJPEG capture over USB 2.0. USB controls and firmware tools require the Ultra.
 
 - [Recording and playback](docs/recording.md)
 - [Exclusive USB controls, HDMI lock and EDID](docs/device.md)

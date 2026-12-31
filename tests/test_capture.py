@@ -233,3 +233,13 @@ def test_wait_for_lock_accepts_a_still_stimulus():
     port.open = lambda: None
     port.read = lambda: still
     assert port.wait_for_lock(5.0)
+
+
+def test_portable_mjpeg(opened, monkeypatch):
+    _, fake, _ = opened
+    monkeypatch.setattr(cap, "portable", lambda node: node == 2)
+    capture = Capture(2).open()
+    assert fake.props[cv2.CAP_PROP_FOURCC] == cv2.VideoWriter_fourcc(*"MJPG")
+    assert fake.props[cv2.CAP_PROP_CONVERT_RGB] == 1
+    fake.frames.append(np.full((*SIZE, 3), [0, 0, 255], dtype=np.uint8))
+    np.testing.assert_array_equal(capture.read()[0, 0], [1, 0, 0])

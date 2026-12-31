@@ -41,3 +41,22 @@ replay requires a stream copied without transcoding, such as the default MJPEG.
 rows, driver errors, sequence gaps and non-increasing timestamps. It does
 not test the HDMI source or guarantee pixel fidelity. `Stored.frames()`
 checks the digest of each stored input during replay.
+
+## Live Gamer Portable 2
+
+Use the capture interface (USB ID 07ca:1510) in PC mode. Run
+`pyavermedia devices` and select the reported USB port when multiple
+cards are connected. A 480 Mbit/s USB link supports MJPEG on this model.
+
+```sh
+pyavermedia doctor --port 1-1
+pyavermedia record --port 1-1 --seconds 10 take.mkv
+pyavermedia verify take.mkv
+```
+
+For live Python frames use `Capture(device.select("1-1").node, width=1920,
+height=1080, fps=30)` with `from pyavermedia import device` and
+`from pyavermedia.capture import Capture`. The default reader selects MJPEG
+for this model and YUYV for the Ultra. Native H.264 recording, standalone
+SD card operation and Portable firmware updates are outside this API.
+Vendor controls and reflashing are restricted to the GC553G2.

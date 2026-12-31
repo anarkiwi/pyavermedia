@@ -209,3 +209,14 @@ def test_edid_backup(handle, monkeypatch):
     storage[639] = 5
     with pytest.raises(RuntimeError, match="checksum"):
         run("edid", "backup")
+
+
+def test_portable_discovery(card, handle):
+    """Keep the USB 2 capture path isolated from Ultra vendor requests."""
+    (device.SYS_USB / card.port / "idProduct").write_text("1510")
+    assert run("devices")[0]["model"] == "Live Gamer Portable 2"
+    assert device.portable(2)
+    assert not device.portable(0)
+    with pytest.raises(RuntimeError, match="GC553G2"):
+        run("status", "--detach")
+    assert not handle.mock_calls

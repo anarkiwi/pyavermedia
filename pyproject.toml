@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pyavermedia"
-version = "0.1.0"
+version = "0.1.1"
 description = "Linux GC553G2 controls and frame-accounted V4L2 recording"
 readme = "README.md"
 license = "Apache-2.0 AND MIT"
