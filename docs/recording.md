@@ -58,5 +58,5 @@ For live Python frames use `Capture(device.select("1-1").node, width=1920,
 height=1080, fps=30)` with `from pyavermedia import device` and
 `from pyavermedia.capture import Capture`. The default reader selects MJPEG
 for this model and YUYV for the Ultra. Native H.264 recording, standalone
-SD card operation and Portable firmware updates are outside this API.
+SD card operation and direct USB firmware updates are outside this API.
 Vendor controls and reflashing are restricted to the GC553G2.

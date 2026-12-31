@@ -61,3 +61,34 @@ pyavermedia record --port 2-1 --seconds 10 qualification.mkv
 
 Recheck colour, timing, capture duplication and passthrough behaviour on
 the actual rig. No vendor binaries or firmware images are redistributed.
+
+## GC510 microSD updates
+
+Confirm the label **Live Gamer Portable 2 (GC510)**. These files are incompatible
+with the Portable 2 Plus. Check the [vendor instructions](https://www.avermedia.com/product-detail/GC510)
+for your release. The catalog includes 3.0.0.15 and a beta archive for 3.0.0.16.
+The commands below use 3.0.0.15 as an example. Check the installed version
+in AVerMedia software first to avoid downgrading.
+
+```sh
+pyavermedia firmware status --port 1-1
+pyavermedia firmware list
+archive=GC510_3.0.0.15_20180518.zip
+pyavermedia firmware fetch "$archive"
+pyavermedia firmware inspect "$archive"
+pyavermedia firmware stage-gc510 "$archive" /media/GC510
+pyavermedia firmware verify-gc510 /media/GC510
+```
+
+Use a backed-up, supported microSD card (avoid NTFS) in a reader or in
+Card-Reader mode. Confirm the mount point. Staging creates a new
+`update/LGP2.bin` under the supplied directory and refuses existing update
+folders. It checks both ZIP and image digests, then reads back the image.
+It does not format, mount, eject or initiate flashing.
+
+Safely eject, disconnect power, insert the card, select PC-Free and reconnect
+power. Allow uninterrupted power until the flashing blue light goes out.
+Reconnect in PC mode and confirm detection and capture with `doctor`.
+Confirm the installed release separately in the vendor utility. The UVC
+device revision is not an installed firmware version. Status reports null
+and rejects --expect on this model. Verification checks the staged file only.
