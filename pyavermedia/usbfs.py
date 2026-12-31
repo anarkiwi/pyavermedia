@@ -88,6 +88,7 @@ class Mailbox:
 @contextmanager
 def exclusive(card):
     """Reject occupied V4L2 queues and only detach uvcvideo on the selected device."""
+    card.require_ultra()
     if not card.node:
         raise RuntimeError("Expected a working V4L2 device")
     path = f"/dev/bus/usb/{card.bus:03d}/{card.address:03d}"

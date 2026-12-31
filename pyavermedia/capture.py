@@ -9,6 +9,7 @@ from typing import Any, Callable, Iterator
 
 import cv2
 import numpy as np
+from .device import portable
 
 # pylint: disable=no-member  ; cv2 is a compiled extension pylint cannot introspect
 
@@ -62,7 +63,7 @@ class Capture:
         width: int = 720,
         height: int = 576,
         fps: int = 50,
-        fourcc: str = NATIVE_FOURCC,
+        fourcc: str | None = None,
         sleep: Callable[[float], None] = time.sleep,
         clock: Callable[[], float] = time.monotonic,
     ):
@@ -70,7 +71,7 @@ class Capture:
         self.width = int(width)
         self.height = int(height)
         self.fps = int(fps)
-        self.fourcc = fourcc
+        self.fourcc = fourcc or ("MJPG" if portable(device) else NATIVE_FOURCC)
         self._sleep = sleep
         self._clock = clock
         self._cap: Any = None
@@ -87,7 +88,7 @@ class Capture:
             (cv2.CAP_PROP_FRAME_WIDTH, self.width),
             (cv2.CAP_PROP_FRAME_HEIGHT, self.height),
             (cv2.CAP_PROP_FPS, self.fps),
-            (cv2.CAP_PROP_CONVERT_RGB, 0),
+            (cv2.CAP_PROP_CONVERT_RGB, int(self.fourcc == "MJPG")),
         ):
             cap.set(prop, value)
         self._cap = cap
@@ -103,11 +104,10 @@ class Capture:
     def read_raw(self) -> np.ndarray | None:
         """One frame as uint8 BGR, or None on a failed grab.
 
-        The 4:2:2 upsample runs here in both modes, so both return the same array
-        for the same native buffer.
+        OpenCV decodes MJPEG. Packed YUYV is converted here.
         """
         frame = self._grab()
-        return None if frame is None else yuyv_to_bgr(frame)
+        return frame if frame is None or self.fourcc == "MJPG" else yuyv_to_bgr(frame)
 
     def read(self) -> np.ndarray | None:
         """One frame as RGB float32 in ``[0, 1]``, or None when the grab failed."""
