@@ -96,3 +96,35 @@ def test_updater(tmp_path, monkeypatch):
     with pytest.raises(FileExistsError):
         firmware.fetch(package.filename, tmp_path)
     assert path.read_bytes() == b"other"
+
+
+def test_stage_gc510(tmp_path, monkeypatch):
+    """Verify staged bytes, preserve existing updates and reject corrupt media."""
+    from zipfile import ZipFile
+
+    archive = tmp_path / "portable.zip"
+    with ZipFile(archive, "w") as source:
+        source.writestr("update/LGP2.bin", b"image")
+    package = firmware.Updater(
+        archive.name,
+        "test",
+        hashlib.sha256(archive.read_bytes()).hexdigest(),
+        "GC510",
+        hashlib.sha256(b"image").hexdigest(),
+    )
+    monkeypatch.setattr(firmware, "PACKAGES", (package,))
+    assert cli.main(["firmware", "stage-gc510", str(archive), str(tmp_path)]) == 0
+    with pytest.raises(FileExistsError):
+        firmware.stage_sd(archive, tmp_path)
+    assert firmware.verify_sd(tmp_path)["staged_version"] == "test"
+    (tmp_path / "update/LGP2.bin").write_bytes(b"corrupt")
+    assert cli.main(["firmware", "verify-gc510", str(tmp_path)]) == 1
+
+
+def test_gc510_status(monkeypatch, capsys):
+    """Never infer an installed firmware version from a USB revision."""
+    card = device.Device("1-1", 1, 2, 480, "test", "/dev/video2", device.PORTABLE)
+    monkeypatch.setattr(device, "devices", lambda: [card])
+    assert cli.main(["firmware", "status"]) == 0
+    assert json.loads(capsys.readouterr().out)["firmware"] is None
+    assert cli.main(["firmware", "status", "--expect", "1.00"]) == 1

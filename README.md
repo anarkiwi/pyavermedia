@@ -16,7 +16,7 @@ pyavermedia verify capture.mkv
 
 Use `--port 2-1` to select a card or `--device /dev/video0` for a V4L2
 capture node. Keep the adjacent `.v4l2` file with each recording.
-The Portable 2 supports MJPEG capture over USB 2.0. USB controls and firmware tools require the Ultra.
+The Portable 2 supports MJPEG capture over USB 2.0. USB controls and direct firmware writes require the Ultra. See [GC510 microSD updates](docs/firmware.md#gc510-microsd-updates).
 
 - [Recording and playback](docs/recording.md)
 - [Exclusive USB controls, HDMI lock and EDID](docs/device.md)
