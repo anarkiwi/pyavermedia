@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pyavermedia"
-version = "0.1.1"
+version = "0.1.2"
 description = "Linux GC553G2 controls and frame-accounted V4L2 recording"
 readme = "README.md"
 license = "Apache-2.0 AND MIT"
 license-files = ["LICENSE*"]
 requires-python = ">=3.12"
-dependencies = ["linuxpy>=0.25", "numpy>=1.26", "opencv-python-headless>=4.9", "pyusb>=1.2", "pyudev>=0.24", "tqdm>=4.66"]
+dependencies = ["linuxpy>=0.25", "pyvidcapturectl[v4l2]>=0.1.0,<0.2", "numpy>=1.26", "opencv-python-headless>=4.9", "pyusb>=1.2", "pyudev>=0.24", "tqdm>=4.66"]
 classifiers = ["Operating System :: POSIX :: Linux", "Topic :: Multimedia :: Video :: Capture"]
 
 [project.urls]

@@ -2,7 +2,7 @@
 
 Linux tools and Python APIs for the AVerMedia Live Gamer Ultra 2.1 (GC553G2)
 and Live Gamer Portable 2 (07ca:1510),
-V4L2 recording and frame-by-frame playback. Requires Python 3.12+, FFmpeg
+V4L2 recording and frame-by-frame playback via [pyvidcapturectl](https://github.com/anarkiwi/pyvidcapturectl). Requires Python 3.12+, FFmpeg
 (including ffprobe), libusb 1.0 and libudev.
 
 ```sh

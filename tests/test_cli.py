@@ -39,7 +39,7 @@ def test_verify_and_record(tmp_path, monkeypatch, capsys):
     command = ["record", "--device", "/dev/video4", "--seconds", "1", str(path)]
 
     def run(argv, **kwargs):
-        assert argv[2:5] == ["pyavermedia.v4l2rec", "--device", "/dev/video4"]
+        assert argv[2:5] == ["pyvidcapturectl.v4l2rec", "--device", "/dev/video4"]
         assert kwargs["check"]
         takes.recorded(path, takes.jpegs([2, 2, 3]))
 
